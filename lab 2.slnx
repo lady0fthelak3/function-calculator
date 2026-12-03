@@ -1,0 +1,23 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="charts/Activity diagram" />
+    <File Path="charts/flow chart" />
+    <File Path="charts/Use Case Diagram" />
+    <File Path="charts/wireframes 1.png" />
+    <File Path="charts/wireframes 2.png" />
+    <File Path="charts/wireframes.png" />
+    <File Path="docs/Report_Lab_1_Kuzovlieva_Polina_KN_226e.pdf" />
+    <File Path="docs/Report_Lab_2_Kuzovlieva_Polina_KN_226e.pdf" />
+    <File Path="docs/Report_Lab_3_Kuzovlieva_Polina_KN_226e.pdf" />
+    <File Path="docs/Report_Lab_4_Kuzovlieva_Polina_KN_226e.pdf" />
+    <File Path="docs/SRS.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="Task/Task.vcxproj" Id="22c94e1a-786c-4478-9194-7a49c7672891" />
+</Solution>

@@ -13,6 +13,61 @@ using namespace termcolor;
 string previous_results = "";
 bool has_data = false;
 
+bool validateFileOpen(ifstream& file)
+{
+    if (!file.is_open())
+    {
+        cout << endl;
+        cout << red << "Error: Could not open file! File might not exist." << reset << endl;
+        return false;
+    }
+    return true;
+}
+
+bool validateFileRead(bool isReadSuccess, ifstream& file, const string& errorMessage)
+{
+    if (!isReadSuccess)
+    {
+        cout << endl << red << errorMessage << reset << endl;
+        file.close();
+        return false;
+    }
+    return true;
+}
+
+bool validateKeyboardInput(const string& errorMessage)
+{
+    if (cin.fail())
+    {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << red << errorMessage << reset << endl;
+        return false;
+    }
+    return true;
+}
+
+bool validateData(unsigned int n, float h, float a, float b)
+{
+    if (n < 7)
+    {
+        cout << endl << red << "Error in file: 'n' parameter must be >= 7 (Got: " << n << ")" << reset << endl;
+        return false;
+    }
+    if (h <= 0)
+    {
+        cout << endl << red << "Error in file: 'h' step must be > 0 (Got: " << h << ")" << reset << endl;
+        return false;
+    }
+    if (a > b)
+    {
+        cout << endl << red << "Error in file: Lower bound 'a' cannot be greater than upper bound 'b' (a <= b)" << reset << endl;
+        return false;
+    }
+    return true;
+}
+
+
 int Menu()
 {
     char choice = 0;
@@ -147,61 +202,43 @@ char runFileCalculations()
     }
 
     ifstream file(filename);
-    if (!file.is_open()) 
+    if (!validateFileOpen(file))
     {
-		cout << endl;
-        cout << red << "Error: Could not open file! File might not exist." << reset << endl;
         system("pause");
-        return runFileCalculations(); 
+        return runFileCalculations();
     }
 
     unsigned int n;
     float a, b, x, h;
 
-    if (!(file >> n))
+    if (!validateFileRead(bool(file >> n), file, "Error in file: Invalid 'n' parameter! (Must be an integer >= 7, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: Invalid 'n' parameter! (Must be an integer >= 7, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
-    if (n < 7)
+    if (!validateFileRead(bool(file >> h), file, "Error in file: Invalid 'h' step! (Must be a number > 0, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: 'n' parameter must be >= 7 (Got: " << n << ")" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
-    if (!(file >> h))
+    if (!validateFileRead(bool(file >> a), file, "Error in file: Invalid 'a' lower bound! (Must be a number, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: Invalid 'h' step! (Must be a number > 0, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
-    if (h <= 0)
+    if (!validateFileRead(bool(file >> b), file, "Error in file: Invalid 'b' upper bound! (Must be a number, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: 'h' step must be > 0 (Got: " << h << ")" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
-    if (!(file >> a))
+    if (!validateData(n, h, a, b))
     {
-        cout << endl << red << "Error in file: Invalid 'a' lower bound! (Must be a number, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        file.close();
+        system("pause");
         return 0;
     }
-    if (!(file >> b))
-    {
-        cout << endl << red << "Error in file: Invalid 'b' upper bound! (Must be a number, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
-        return 0;
-    }
-    if (a > b)
-    {
-        cout << endl << red << "Error in file: Lower bound 'a' cannot be greater than upper bound 'b' (a <= b)" << reset << endl;
-        file.close(); system("pause");
-        return 0;
-    }
- 
-    file.close(); 
+
+    file.close();
 
     system("cls");
     cout << "====================================================" << endl << endl;
@@ -533,23 +570,17 @@ char runCalculations()
         cout << endl;
         cout << "Input n - parameter (n>=7): ";
         cin >> n;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Please enter a valid number!"))
         {
-            cin.clear(); 
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Please enter a valid number!" << reset << endl;
-            n = 0; 
+            n = 0;
         }
     } while (n < 7);
     do
     {
         cout << "Input h - step (h>0): ";
         cin >> h;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Please enter a valid number!"))
         {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Please enter a valid number!" << reset << endl;
             h = 0.0f;
         }
     } while (h <= 0);
@@ -557,26 +588,27 @@ char runCalculations()
     {
         cout << "Input a - lower bound of the interval: ";
         cin >> a;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Invalid input for 'a'!"))
         {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Invalid input for 'a'!" << reset << endl;
             a = 1; b = 0;
             continue;
         }
         cout << "Input b - upper bound of the interval(a <= b): ";
         cin >> b;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Invalid input for 'b'!"))
         {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Invalid input for 'b'!" << reset << endl;
             a = 1; b = 0;
             continue;
         }
         cout << endl;
     } while (a > b);
+
+    if (!validateData(n, h, a, b))
+    {
+        system("pause");
+        return 0;
+    }
+
     cout << "=======================================================================" << endl;
     for (x = a; x <= b; x += h)
     {
