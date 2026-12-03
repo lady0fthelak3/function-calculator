@@ -13,6 +13,28 @@ using namespace termcolor;
 string previous_results = "";
 bool has_data = false;
 
+bool validateFileOpen(ifstream& file)
+{
+    if (!file.is_open())
+    {
+        cout << endl;
+        cout << red << "Error: Could not open file! File might not exist." << reset << endl;
+        return false;
+    }
+    return true;
+}
+
+bool validateFileRead(bool isReadSuccess, ifstream& file, const string& errorMessage)
+{
+    if (!isReadSuccess)
+    {
+        cout << endl << red << errorMessage << reset << endl;
+        file.close();
+        return false;
+    }
+    return true;
+}
+
 int Menu()
 {
     char choice = 0;
