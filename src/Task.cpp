@@ -35,6 +35,18 @@ bool validateFileRead(bool isReadSuccess, ifstream& file, const string& errorMes
     return true;
 }
 
+bool validateKeyboardInput(const string& errorMessage)
+{
+    if (cin.fail())
+    {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << red << errorMessage << reset << endl;
+        return false;
+    }
+    return true;
+}
+
 int Menu()
 {
     char choice = 0;
@@ -556,11 +568,8 @@ char runCalculations()
         cout << endl;
         cout << "Input n - parameter (n>=7): ";
         cin >> n;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Please enter a valid number!"))
         {
-            cin.clear(); 
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Please enter a valid number!" << reset << endl;
             n = 0; 
         }
     } while (n < 7);
@@ -568,11 +577,8 @@ char runCalculations()
     {
         cout << "Input h - step (h>0): ";
         cin >> h;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Please enter a valid number!"))
         {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Please enter a valid number!" << reset << endl;
             h = 0.0f;
         }
     } while (h <= 0);
@@ -580,26 +586,21 @@ char runCalculations()
     {
         cout << "Input a - lower bound of the interval: ";
         cin >> a;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Invalid input for 'a'!"))
         {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Invalid input for 'a'!" << reset << endl;
             a = 1; b = 0;
             continue;
         }
         cout << "Input b - upper bound of the interval(a <= b): ";
         cin >> b;
-        if (cin.fail())
+        if (!validateKeyboardInput("Error: Invalid input for 'b'!"))
         {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << red << "Error: Invalid input for 'b'!" << reset << endl;
             a = 1; b = 0;
             continue;
         }
         cout << endl;
     } while (a > b);
+
     cout << "=======================================================================" << endl;
     for (x = a; x <= b; x += h)
     {
