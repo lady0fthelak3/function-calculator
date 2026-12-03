@@ -232,61 +232,62 @@ char runFileCalculations()
     }
 
     ifstream file(filename);
-    if (!file.is_open()) 
+    if (!validateFileOpen(file))
     {
-		cout << endl;
-        cout << red << "Error: Could not open file! File might not exist." << reset << endl;
         system("pause");
-        return runFileCalculations(); 
+        return runFileCalculations();
     }
 
     unsigned int n;
     float a, b, x, h;
 
-    if (!(file >> n))
+    if (!validateFileRead(bool(file >> n), file, "Error in file: Invalid 'n' parameter! (Must be an integer >= 7, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: Invalid 'n' parameter! (Must be an integer >= 7, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
     if (n < 7)
     {
         cout << endl << red << "Error in file: 'n' parameter must be >= 7 (Got: " << n << ")" << reset << endl;
-        file.close(); system("pause");
+        file.close();
+        system("pause");
         return 0;
     }
-    if (!(file >> h))
+
+    if (!validateFileRead(bool(file >> h), file, "Error in file: Invalid 'h' step! (Must be a number > 0, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: Invalid 'h' step! (Must be a number > 0, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
     if (h <= 0)
     {
         cout << endl << red << "Error in file: 'h' step must be > 0 (Got: " << h << ")" << reset << endl;
-        file.close(); system("pause");
+        file.close();
+        system("pause");
         return 0;
     }
-    if (!(file >> a))
+
+    if (!validateFileRead(bool(file >> a), file, "Error in file: Invalid 'a' lower bound! (Must be a number, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: Invalid 'a' lower bound! (Must be a number, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
-    if (!(file >> b))
+
+    if (!validateFileRead(bool(file >> b), file, "Error in file: Invalid 'b' upper bound! (Must be a number, no letters/symbols)"))
     {
-        cout << endl << red << "Error in file: Invalid 'b' upper bound! (Must be a number, no letters/symbols)" << reset << endl;
-        file.close(); system("pause");
+        system("pause");
         return 0;
     }
+
     if (a > b)
     {
         cout << endl << red << "Error in file: Lower bound 'a' cannot be greater than upper bound 'b' (a <= b)" << reset << endl;
-        file.close(); system("pause");
+        file.close();
+        system("pause");
         return 0;
     }
- 
-    file.close(); 
+
+    file.close();
 
     system("cls");
     cout << "====================================================" << endl << endl;
