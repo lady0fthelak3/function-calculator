@@ -288,7 +288,33 @@ char inputMenuChoice()
     return choice;
 }
 
-
+double calculateY(int n, double x)
+{
+    double product = 1.0;
+    if (x < 0)
+    {
+        for (int i = 4; i <= n - 3; i++)
+        {
+            product *= (i + x);
+            if (isinf(product)) return product;
+        }
+        return 13.0 - product;
+    }
+    else
+    {
+        for (int j = 1; j <= n; j++)
+        {
+            double sum = 0.0;
+            for (int i = 1; i <= n + 3; i++)
+            {
+                sum += pow(i, 2) * (j + (2.0 - x) / (i + 4.0));
+            }
+            product *= sum;
+            if (isinf(product)) return product;
+        }
+        return product;
+    }
+}
 
 int Menu()
 {
