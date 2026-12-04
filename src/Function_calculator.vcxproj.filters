@@ -15,21 +15,16 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Task.cpp">
+    <ClCompile Include="Function_calculator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="termcolor.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="task.txt">
-      <Filter>Resource Files</Filter>
-    </Text>
     <Text Include="results.txt">
-      <Filter>Resource Files</Filter>
+      <Filter>Source Files</Filter>
+    </Text>
+    <Text Include="task.txt">
+      <Filter>Source Files</Filter>
     </Text>
   </ItemGroup>
 </Project>

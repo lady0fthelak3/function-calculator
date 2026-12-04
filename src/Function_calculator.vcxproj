@@ -21,8 +21,8 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{29f60ffe-562f-4e8e-8464-22782b554c25}</ProjectGuid>
-    <RootNamespace>Task</RootNamespace>
+    <ProjectGuid>{078ca6b0-ad6d-43bf-b797-de9ff69cd3b9}</ProjectGuid>
+    <RootNamespace>Functioncalculator</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -139,10 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Task.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="termcolor.hpp" />
+    <ClCompile Include="Function_calculator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="results.txt" />
