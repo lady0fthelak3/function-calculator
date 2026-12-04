@@ -224,46 +224,7 @@ double inputDouble(const char* prompt, const char* paramName)
     }
 }
 
-bool checkLimits(int n, double h, double a, double b)
-{
-    if (n < 7)
-    {
-        cout << red << "Error in 'n': Parameter 'n' must be >= 7 (Got: " << n << ")" << reset << endl;
-        return false;
-    }
-    if (n > 140)
-    {
-        cout << red << "Error in 'n': Parameter 'n' must be <= 140 to avoid overflow (Got: " << n << ")" << reset << endl;
-        return false;
-    }
-    if (a < -1000000.0 || a > 1000000.0 || b < -1000000.0 || b > 1000000.0)
-    {
-        cout << red << "Error in 'a'/'b': Bounds must be in [-1000000, 1000000] (Got: a = " << a << ", b = " << b << ")!" << reset << endl;
-        return false;
-    }
-    if (a > b)
-    {
-        cout << red << "Error in 'a'/'b': Lower bound 'a' (" << a << ") cannot be greater than upper bound 'b' (" << b << ")!" << reset << endl;
-        return false;
-    }
-    if (h <= 0)
-    {
-        cout << red << "Error in 'h': Step 'h' must be > 0 (Got: " << h << ")!" << reset << endl;
-        return false;
-    }
-    if (h < 0.0001)
-    {
-        cout << red << "Error in 'h': Step 'h' is too small! Minimum is 0.0001 (Got: " << h << ")." << reset << endl;
-        return false;
-    }
-    if ((b - a) / h > 10000)
-    {
-        cout << red << "Error in 'h': Step 'h' (" << h << ") is much smaller than the interval (b - a = " << (b - a)
-            << ")! Too many steps (" << (int)((b - a) / h) << ", max 10000). Increase 'h' or narrow [a, b]." << reset << endl;
-        return false;
-    }
-    return true;
-}
+
 
 char inputMenuChoice()
 {
