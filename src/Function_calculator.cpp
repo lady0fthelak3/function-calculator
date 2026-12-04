@@ -13,7 +13,6 @@
 using namespace std;
 using namespace termcolor;
 
-// Проверка расширения файла (.txt или .csv)
 bool checkExtension(const char* filename, const char* ext)
 {
     int lenFile = strlen(filename);
