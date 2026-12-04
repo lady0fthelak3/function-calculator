@@ -8,182 +8,12 @@
 #include <fstream>
 #include <cstdlib>
 #include <cstring>
-#include <cctype>
 #include "Calculator.h"
 
 using namespace std;
 using namespace termcolor;
 
-bool checkExtension(const char* filename, const char* ext)
-{
-    int lenFile = strlen(filename);
-    int lenExt = strlen(ext);
-    if (lenFile < lenExt) return false;
-
-    for (int i = 0; i < lenExt; i++)
-    {
-        if (tolower(filename[lenFile - lenExt + i]) != tolower(ext[i]))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool readNextWord(ifstream& file, char* outWord, bool isCsv)
-{
-    char ch;
-    int i = 0;
-
-    while (file.get(ch))
-    {
-        if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || (isCsv && (ch == ',' || ch == ';')))
-        {
-            continue;
-        }
-        outWord[i++] = ch;
-        break;
-    }
-
-    if (i == 0) return false; 
-
-    while (file.get(ch))
-    {
-        if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || (isCsv && (ch == ',' || ch == ';')))
-        {
-            break;
-        }
-        if (i < 99)
-        {
-            outWord[i++] = ch;
-        }
-    }
-    outWord[i] = '\0';
-    return true;
-}
-
-bool isValidInt(const char* str, const char* paramName)
-{
-    int i = 0;
-    while (str[i] == ' ' || str[i] == '\t') i++;
-
-    if (str[i] == '\0')
-    {
-        cout << red << "Error in '" << paramName << "': Input is empty! Enter an integer." << reset << endl;
-        return false;
-    }
-
-    if (str[i] == '-' || str[i] == '+') i++;
-
-    bool hasDigits = false;
-    int digitCount = 0;
-
-    for (; str[i] != '\0'; i++)
-    {
-        if (str[i] == ' ' || str[i] == '\t') break;
-
-        if (str[i] == '.' || str[i] == ',')
-        {
-            cout << red << "Error in '" << paramName << "': Do not enter a decimal! Must be a whole integer (Got: \"" << str << "\")." << reset << endl;
-            return false;
-        }
-        if (str[i] < '0' || str[i] > '9')
-        {
-            cout << red << "Error in '" << paramName << "': Do not enter letters or symbols! Enter only digits (Got: \"" << str << "\")." << reset << endl;
-            return false;
-        }
-        hasDigits = true;
-        digitCount++;
-    }
-
-    while (str[i] == ' ' || str[i] == '\t') i++;
-    if (str[i] != '\0')
-    {
-        cout << red << "Error in '" << paramName << "': Do not enter spaces, extra symbols, or multiple numbers (Got: \"" << str << "\")!" << reset << endl;
-        return false;
-    }
-
-    if (!hasDigits)
-    {
-        cout << red << "Error in '" << paramName << "': Enter digits, not just a sign (Got: \"" << str << "\")!" << reset << endl;
-        return false;
-    }
-    if (digitCount > 9)
-    {
-        cout << red << "Error in '" << paramName << "': Number is too large (Got: \"" << str << "\")!" << reset << endl;
-        return false;
-    }
-    return true;
-}
-
-bool isValidDouble(const char* str, const char* paramName)
-{
-    int i = 0;
-    while (str[i] == ' ' || str[i] == '\t') i++;
-
-    if (str[i] == '\0')
-    {
-        cout << red << "Error in '" << paramName << "': Input is empty! Enter a number." << reset << endl;
-        return false;
-    }
-
-    if (str[i] == '-' || str[i] == '+') i++;
-
-    bool hasDigits = false;
-    int dotsCount = 0;
-    int len = 0;
-
-    for (; str[i] != '\0'; i++)
-    {
-        if (str[i] == ' ' || str[i] == '\t') break;
-
-        if (str[i] == ',')
-        {
-            cout << red << "Error in '" << paramName << "': Use a dot '.' instead of a comma ',' (Got: \"" << str << "\")!" << reset << endl;
-            return false;
-        }
-        if (str[i] == '.')
-        {
-            dotsCount++;
-            if (dotsCount > 1)
-            {
-                cout << red << "Error in '" << paramName << "': Too many dots in number (Got: \"" << str << "\")!" << reset << endl;
-                return false;
-            }
-        }
-        else if (str[i] < '0' || str[i] > '9')
-        {
-            cout << red << "Error in '" << paramName << "': Do not enter letters or symbols! Enter a valid number (Got: \"" << str << "\")." << reset << endl;
-            return false;
-        }
-        else
-        {
-            hasDigits = true;
-        }
-        len++;
-    }
-
-    while (str[i] == ' ' || str[i] == '\t') i++;
-    if (str[i] != '\0')
-    {
-        cout << red << "Error in '" << paramName << "': Do not enter extra symbols or multiple numbers (Got: \"" << str << "\")!" << reset << endl;
-        return false;
-    }
-
-    if (!hasDigits)
-    {
-        cout << red << "Error in '" << paramName << "': Enter digits, not just a sign or dot (Got: \"" << str << "\")!" << reset << endl;
-        return false;
-    }
-    if (len > 15)
-    {
-        cout << red << "Error in '" << paramName << "': Number is too long (Got: \"" << str << "\")!" << reset << endl;
-        return false;
-    }
-    return true;
-}
-
-int inputInt(const char* prompt, const char* paramName)
+int inputInt(const char* prompt)
 {
     char buf[100];
     while (true)
@@ -197,14 +27,19 @@ int inputInt(const char* prompt, const char* paramName)
             cout << red << "Error: Input is too long!" << reset << endl;
             continue;
         }
-        if (isValidInt(buf, paramName))
+        try
         {
+            Validator::checkInt(buf);
             return atoi(buf);
         }
+        catch (const char* errorMsg)
+        {
+            cout << red << errorMsg << reset << endl;
+        }
     }
 }
 
-double inputDouble(const char* prompt, const char* paramName)
+double inputDouble(const char* prompt)
 {
     char buf[100];
     while (true)
@@ -218,52 +53,16 @@ double inputDouble(const char* prompt, const char* paramName)
             cout << red << "Error: Input is too long!" << reset << endl;
             continue;
         }
-        if (isValidDouble(buf, paramName))
+        try
         {
+            Validator::checkDouble(buf);
             return atof(buf);
         }
+        catch (const char* errorMsg)
+        {
+            cout << red << errorMsg << reset << endl;
+        }
     }
-}
-
-bool checkLimits(int n, double h, double a, double b)
-{
-    if (n < 7)
-    {
-        cout << red << "Error in 'n': Parameter 'n' must be >= 7 (Got: " << n << ")" << reset << endl;
-        return false;
-    }
-    if (n > 140)
-    {
-        cout << red << "Error in 'n': Parameter 'n' must be <= 140 to avoid overflow (Got: " << n << ")" << reset << endl;
-        return false;
-    }
-    if (a < -1000000.0 || a > 1000000.0 || b < -1000000.0 || b > 1000000.0)
-    {
-        cout << red << "Error in 'a'/'b': Bounds must be in [-1000000, 1000000] (Got: a = " << a << ", b = " << b << ")!" << reset << endl;
-        return false;
-    }
-    if (a > b)
-    {
-        cout << red << "Error in 'a'/'b': Lower bound 'a' (" << a << ") cannot be greater than upper bound 'b' (" << b << ")!" << reset << endl;
-        return false;
-    }
-    if (h <= 0)
-    {
-        cout << red << "Error in 'h': Step 'h' must be > 0 (Got: " << h << ")!" << reset << endl;
-        return false;
-    }
-    if (h < 0.0001)
-    {
-        cout << red << "Error in 'h': Step 'h' is too small! Minimum is 0.0001 (Got: " << h << ")." << reset << endl;
-        return false;
-    }
-    if ((b - a) / h > 10000)
-    {
-        cout << red << "Error in 'h': Step 'h' (" << h << ") is much smaller than the interval (b - a = " << (b - a)
-            << ")! Too many steps (" << (int)((b - a) / h) << ", max 10000). Increase 'h' or narrow [a, b]." << reset << endl;
-        return false;
-    }
-    return true;
 }
 
 char inputMenuChoice()
@@ -287,34 +86,6 @@ char inputMenuChoice()
     if (buf[i] != '\0') return 0;
 
     return choice;
-}
-
-double calculateY(int n, double x)
-{
-    double product = 1.0;
-    if (x < 0)
-    {
-        for (int i = 4; i <= n - 3; i++)
-        {
-            product *= (i + x);
-            if (isinf(product)) return product;
-        }
-        return 13.0 - product;
-    }
-    else
-    {
-        for (int j = 1; j <= n; j++)
-        {
-            double sum = 0.0;
-            for (int i = 1; i <= n + 3; i++)
-            {
-                sum += pow(i, 2) * (j + (2.0 - x) / (i + 4.0));
-            }
-            product *= sum;
-            if (isinf(product)) return product;
-        }
-        return product;
-    }
 }
 
 int Menu()
@@ -523,67 +294,54 @@ char runFileCalculations(string& previous_results, bool& has_data)
         if (strcmp(filename, "3") == 0) return '3';
         if (strcmp(filename, "q") == 0 || strcmp(filename, "Q") == 0) return 'q';
 
-        if (!checkExtension(filename, ".txt") && !checkExtension(filename, ".csv"))
+        try
         {
-            cout << endl << red << "Error: Unsupported file format! Only .txt and .csv files are allowed." << reset << endl;
-            system("pause");
-            continue;
-        }
+            Validator::checkFileFormat(filename);
 
-        ifstream file(filename);
-        if (!file.is_open())
-        {
-            cout << endl << red << "Error: Could not open file \"" << filename << "\"! File might not exist." << reset << endl;
-            system("pause");
-            continue;
-        }
+            ifstream file(filename);
+            if (!file.is_open())
+            {
+                throw "Error: Could not open file! File might not exist.";
+            }
 
-        bool isCsv = checkExtension(filename, ".csv");
-        char bufN[100], bufH[100], bufA[100], bufB[100], extra[100];
+            bool isCsv = Validator::checkExtension(filename, ".csv");
+            char bufN[100], bufH[100], bufA[100], bufB[100], extra[100];
 
-        if (!readNextWord(file, bufN, isCsv) ||
-            !readNextWord(file, bufH, isCsv) ||
-            !readNextWord(file, bufA, isCsv) ||
-            !readNextWord(file, bufB, isCsv))
-        {
-            cout << endl << red << "Error in file: File is empty or missing values! Expected 4 values: n, h, a, b." << reset << endl;
+            if (!Calculator::readNextWord(file, bufN, isCsv) ||
+                !Calculator::readNextWord(file, bufH, isCsv) ||
+                !Calculator::readNextWord(file, bufA, isCsv) ||
+                !Calculator::readNextWord(file, bufB, isCsv))
+            {
+                file.close();
+                throw "Error in file: File is empty or missing values! Expected 4 values: n, h, a, b.";
+            }
+
+            Validator::checkInt(bufN);
+            Validator::checkDouble(bufH);
+            Validator::checkDouble(bufA);
+            Validator::checkDouble(bufB);
+
+            if (Calculator::readNextWord(file, extra, isCsv))
+            {
+                file.close();
+                throw "Error in file: Extra unexpected data found after 'b'!";
+            }
+
             file.close();
-            system("pause");
-            continue;
-        }
 
-        if (!isValidInt(bufN, "n") ||
-            !isValidDouble(bufH, "h") ||
-            !isValidDouble(bufA, "a") ||
-            !isValidDouble(bufB, "b"))
+            n = atoi(bufN);
+            h = atof(bufH);
+            a = atof(bufA);
+            b = atof(bufB);
+
+            Validator::checkLimits(n, h, a, b);
+            break;
+        }
+        catch (const char* errorMsg)
         {
-            file.close();
+            cout << endl << red << errorMsg << reset << endl;
             system("pause");
-            continue;
         }
-
-        if (readNextWord(file, extra, isCsv))
-        {
-            cout << endl << red << "Error in file: Extra unexpected data found after 'b' (Got: \"" << extra << "\")!" << reset << endl;
-            file.close();
-            system("pause");
-            continue;
-        }
-
-        file.close();
-
-        n = atoi(bufN);
-        h = atof(bufH);
-        a = atof(bufA);
-        b = atof(bufB);
-
-        if (!checkLimits(n, h, a, b))
-        {
-            system("pause");
-            continue;
-        }
-
-        break;
     }
 
     previous_results = "";
@@ -603,19 +361,21 @@ char runFileCalculations(string& previous_results, bool& has_data)
             << "). Calculating only 1 step at x = " << a << "." << reset << endl << endl;
     }
 
-    for (double x = a; x <= b + h / 1000.0; x += h)
+    try
     {
-        double y = calculateY(n, x);
-        if (isinf(y))
+        for (double x = a; x <= b + h / 1000.0; x += h)
         {
-            cout << endl << red << "Error: Arithmetic overflow! Result 'y' is too large at x = " << x
-                << ". Try smaller 'n' or adjust interval/step!" << reset << endl;
-            previous_results += "x = " + to_string(x) + "  |  y = OVERFLOW\n";
-            break;
+            double y = Calculator::calculateY(n, x);
+            cout << "x = " << x << "  |  y = " << y << endl;
+            previous_results += "x = " + to_string(x) + "  |  y = " + to_string(y) + "\n";
         }
-        cout << "x = " << x << "  |  y = " << y << endl;
-        previous_results += "x = " + to_string(x) + "  |  y = " + to_string(y) + "\n";
     }
+    catch (const char* errorMsg)
+    {
+        cout << endl << red << errorMsg << reset << endl;
+        previous_results += "OVERFLOW\n";
+    }
+
     return askToSaveFile(previous_results);
 }
 
@@ -853,39 +613,47 @@ char runCalculations(string& previous_results, bool& has_data)
     choice = inputMenuChoice();
     cout << endl;
 
-    if (choice == '3')
-    {
-        return '3';
-    }
-    else if (choice == 'q' || choice == 'Q')
-    {
-        return 'q';
-    }
+    if (choice == '3') return '3';
+    if (choice == 'q' || choice == 'Q') return 'q';
 
     cout << "=======================================================================" << endl;
 
     do
     {
         cout << endl;
-        n = inputInt("Input n - parameter (7 <= n <= 140): ", "n");
-        if (n < 7) cout << red << "Error in 'n': Must be >= 7!" << reset << endl;
-        if (n > 140) cout << red << "Error in 'n': Must be <= 140 to avoid overflow!" << reset << endl;
+        n = inputInt("Input n - parameter (7 <= n <= 140): ");
+        if (n < 7 || n > 140)
+        {
+            cout << red << "Error: 'n' must be between 7 and 140!" << reset << endl;
+        }
     } while (n < 7 || n > 140);
 
     do
     {
-        a = inputDouble("Input a - lower bound (-1000000 <= a <= 1000000): ", "a");
-        b = inputDouble("Input b - upper bound (a <= b <= 1000000): ", "b");
+        a = inputDouble("Input a - lower bound (-1000000 <= a <= 1000000): ");
+        b = inputDouble("Input b - upper bound (a <= b <= 1000000): ");
         if (a < -1000000.0 || a > 1000000.0 || b < -1000000.0 || b > 1000000.0)
-            cout << red << "Error in 'a'/'b': Bounds must be in [-1000000, 1000000]!" << reset << endl;
+        {
+            cout << red << "Error: Bounds 'a' and 'b' must be in [-1000000, 1000000]!" << reset << endl;
+        }
         else if (a > b)
-            cout << red << "Error in 'a'/'b': Lower bound 'a' cannot be greater than 'b'!" << reset << endl;
+        {
+            cout << red << "Error: Lower bound 'a' cannot be greater than 'b'!" << reset << endl;
+        }
     } while (a > b || a < -1000000.0 || b > 1000000.0);
 
     while (true)
     {
-        h = inputDouble("Input h - step (h >= 0.0001): ", "h");
-        if (checkLimits(n, h, a, b)) break;
+        h = inputDouble("Input h - step (h >= 0.0001): ");
+        try
+        {
+            Validator::checkLimits(n, h, a, b);
+            break;
+        }
+        catch (const char* errorMsg)
+        {
+            cout << red << errorMsg << reset << endl;
+        }
     }
 
     previous_results = "";
@@ -898,20 +666,22 @@ char runCalculations(string& previous_results, bool& has_data)
             << "). Calculating only 1 step at x = " << a << "." << reset << endl;
     }
 
-    for (double x = a; x <= b + h / 1000.0; x += h)
+    try
     {
-        double y = calculateY(n, x);
-        if (isinf(y))
+        for (double x = a; x <= b + h / 1000.0; x += h)
         {
-            cout << endl << red << "Error: Arithmetic overflow! Result 'y' is too large at x = " << x
-                << ". Try smaller 'n' or adjust interval/step!" << reset << endl;
-            previous_results += "x = " + to_string(x) + "  |  y = OVERFLOW\n";
-            break;
+            double y = Calculator::calculateY(n, x);
+            cout << endl << "x= " << x << "\ny= " << y << endl;
+            previous_results += "x = " + to_string(x) + "  |  y = " + to_string(y) + "\n";
         }
-        cout << endl << "x= " << x << "\ny= " << y << endl;
-        previous_results += "x = " + to_string(x) + "  |  y = " + to_string(y) + "\n";
     }
-return askToSaveFile(previous_results);
+    catch (const char* errorMsg)
+    {
+        cout << endl << red << errorMsg << reset << endl;
+        previous_results += "OVERFLOW\n";
+    }
+
+    return askToSaveFile(previous_results);
 }
 
 int main()
