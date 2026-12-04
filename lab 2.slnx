@@ -4,4 +4,5 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="src/Function_calculator.vcxproj" Id="078ca6b0-ad6d-43bf-b797-de9ff69cd3b9" />
+  <Project Path="UnitTests/UnitTests.vcxproj" />
 </Solution>
