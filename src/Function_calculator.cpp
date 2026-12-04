@@ -13,53 +13,7 @@
 using namespace std;
 using namespace termcolor;
 
-bool checkExtension(const char* filename, const char* ext)
-{
-    int lenFile = strlen(filename);
-    int lenExt = strlen(ext);
-    if (lenFile < lenExt) return false;
 
-    for (int i = 0; i < lenExt; i++)
-    {
-        if (tolower(filename[lenFile - lenExt + i]) != tolower(ext[i]))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool readNextWord(ifstream& file, char* outWord, bool isCsv)
-{
-    char ch;
-    int i = 0;
-
-    while (file.get(ch))
-    {
-        if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || (isCsv && (ch == ',' || ch == ';')))
-        {
-            continue;
-        }
-        outWord[i++] = ch;
-        break;
-    }
-
-    if (i == 0) return false; 
-
-    while (file.get(ch))
-    {
-        if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || (isCsv && (ch == ',' || ch == ';')))
-        {
-            break;
-        }
-        if (i < 99)
-        {
-            outWord[i++] = ch;
-        }
-    }
-    outWord[i] = '\0';
-    return true;
-}
 
 bool isValidInt(const char* str, const char* paramName)
 {
