@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cctype>
+#include "Calculator.h"
 
 using namespace std;
 using namespace termcolor;
