@@ -65,7 +65,7 @@ The system is developed in standard C++ (C++11 or higher) using Microsoft Visual
 None. The application executes completely offline and does not implement network protocols, sockets, or external web APIs.
 
 #### 2.1.6 Memory Constraints
-The application maintains a lightweight memory footprint consuming less than 50 MB of RAM during execution. To prevent excessive memory allocation and console output overflow, the total number of calculation iterations is restricted to `(b - a) / h <= 100000` steps, and parameter `n` is bounded by `n <= 140`.
+The application maintains a lightweight memory footprint consuming less than 50 MB of RAM during execution. To prevent excessive memory allocation and console output overflow, the total number of calculation iterations is restricted to `(b - a) / h <= 10000` steps, and parameter `n` is bounded by `n <= 140`.
 
 ---
 
@@ -82,13 +82,13 @@ No complex installation procedure or site-specific environment configuration is 
 
 ### 2.3 Product Functions
 The application provides the following core capabilities:
-* **Mathematical Evaluation:** Computes the piecewise function of Variant № 13 for user-defined integer parameter `n` (`7 <= n  0`), and interval `[a, b]`
+* **Mathematical Evaluation:** Computes the piecewise function of Variant № 13 for user-defined integer parameter `n` (`7 <= n <= 140`), positive step `h` (`h >= 0.0001`), and interval `[a, b]` (`a <= b`).
 
 **Console Execution Example:**
 
 ```text
 Input n - parameter (7 <= n <= 140): 8
-Input h - step (h > 0): 0.5
+Input h - step (h >= 0.0001): 0.5
 Input a - lower bound of the interval: -2
 Input b - upper bound of the interval (a <= b): -1
 
@@ -542,15 +542,15 @@ All functional and non-functional requirements in this project are prioritized u
 * **Priority:** High
 * **Source:** Teacher (Methodical Recommendation, Variant № 13 Formula) / Student (Developer)
 * **Rationale:** In the x < 0 branch, the product index runs from i = 4 to n - 3, requiring n - 3 ≥ 4, therefore n ≥ 7. The upper bound n ≤ 140 prevents numeric overflow in `double` precision.
-* **Description:** The system shall enforce that parameter n is a whole integer satisfying 7 ≤ n ≤ 140 in both `runCalculations()` and `runFileCalculations()`.
-* **Preconditions:** The user is entering or loading parameter n.
-* **Inputs:** Numeric value for n.
-* **Expected Result:** Values within 7 ≤ n ≤ 140 are accepted; values < 7, > 140, or fractional numbers are rejected with a red error message.
+* **Description:** The system shall enforce that parameter `n` is a whole integer satisfying `7 <= n <= 140` via `Validator::checkInt()` and `Validator::checkLimits()`.
+* **Preconditions:** The user is entering or loading parameter `n`.
+* **Inputs:** Numeric value for `n`.
+* **Expected Result:** Values within `7 <= n <= 140` are accepted; values `< 7`, `> 140`, or fractional numbers are rejected with a red error message.
 * **Acceptance Criteria:**
-  1. Entering n = 6 or n = 141 displays `"Error: 'n' parameter must be >= 7"` / `"<= 140"` and re-prompts.
-  2. Entering n = 8.5 is rejected via `peek()` check as a non-integer.
-  3. Entering n = 7 and n = 140 succeeds.
-* **Dependencies:** `FR-04`, `FR-05`
+  1. Entering `n = 6` or `n = 141` throws `"Error: 'n' must be between 7 and 140!"` and re-prompts.
+  2. Entering `n = 8.5` is rejected by `Validator::checkInt()` with `"Error: Parameter 'n' must be a whole integer!"`.
+  3. Entering `n = 7` and `n = 140` succeeds.
+* **Dependencies:** `FR-06`, `FR-09`
 * **Status:** Implemented
 
 ---
@@ -559,14 +559,15 @@ All functional and non-functional requirements in this project are prioritized u
 * **Type:** Business / Domain Rule
 * **Priority:** High
 * **Source:** Teacher (Methodical Recommendation, Numerical Computation Rules)
-* **Rationale:** A valid calculation interval requires a lower bound that does not exceed the upper bound.
-* **Description:** The system shall enforce that the interval lower bound `a` is less than or equal to the interval upper bound `b`.
+* **Rationale:** A valid calculation interval requires a lower bound that does not exceed the upper bound and stays within safe numeric boundaries.
+* **Description:** The system shall enforce that the interval bounds satisfy `-1000000 <= a <= b <= 1000000` via `Validator::checkLimits()`.
 * **Preconditions:** The user is entering or loading interval bounds.
 * **Inputs:** `a`, `b`.
-* **Expected Result:** Valid interval bounds are accepted and invalid bounds are rejected.
+* **Expected Result:** Valid interval bounds are accepted and out-of-range or inverted bounds are rejected.
 * **Acceptance Criteria:**
-  1. Entering `a > b` displays an error message.
-  2. Entering `a <= b` is accepted.
+  1. Entering `a > b` throws `"Error: Lower bound 'a' cannot be greater than 'b'!"`.
+  2. Entering `a < -1000000` or `b > 1000000` throws `"Error: Bounds 'a' and 'b' must be in [-1000000, 1000000]!"`.
+  3. Entering `a <= b` within `[-1000000, 1000000]` is accepted.
 * **Dependencies:** `FR-06`, `FR-09`
 * **Status:** Implemented
 
@@ -576,14 +577,15 @@ All functional and non-functional requirements in this project are prioritized u
 * **Type:** Business / Domain Rule
 * **Priority:** High
 * **Source:** Teacher (Methodical Recommendation, Numerical Computation Rules)
-* **Rationale:** A positive step value is required for interval iteration.
-* **Description:** The system shall enforce that the calculation step `h` is greater than zero.
+* **Rationale:** A positive step value above the minimum precision threshold is required for stable interval iteration.
+* **Description:** The system shall enforce that the calculation step `h` satisfies `h >= 0.0001` via `Validator::checkLimits()`.
 * **Preconditions:** The user is entering or loading parameter `h`.
 * **Inputs:** `h`.
-* **Expected Result:** Positive values are accepted and invalid values are rejected.
+* **Expected Result:** Values `h >= 0.0001` are accepted and smaller or non-positive values are rejected.
 * **Acceptance Criteria:**
-  1. Entering `h <= 0` displays an error message.
-  2. Entering `h > 0` is accepted.
+  1. Entering `h <= 0` throws `"Error: Step 'h' must be greater than 0!"`.
+  2. Entering `0 < h < 0.0001` throws `"Error: Step 'h' is too small (minimum is 0.0001)!"`.
+  3. Entering `h >= 0.0001` is accepted.
 * **Dependencies:** `FR-06`, `FR-09`
 * **Status:** Implemented
 
@@ -593,14 +595,14 @@ All functional and non-functional requirements in this project are prioritized u
 * **Type:** Business / Domain Rule
 * **Priority:** High
 * **Source:** Student (Developer)
-* **Rationale:** Excessive iteration counts may negatively affect performance and memory consumption.
-* **Description:** The system shall enforce that the total number of calculation iterations does not exceed 100000.
+* **Rationale:** Excessive iteration counts may negatively affect performance and console output responsiveness.
+* **Description:** The system shall enforce that the total number of calculation iterations does not exceed `10000` (`(b - a) / h <= 10000`).
 * **Preconditions:** Input parameters have been provided.
 * **Inputs:** `a`, `b`, `h`.
 * **Expected Result:** Acceptable iteration counts are processed and excessive iteration counts are rejected.
 * **Acceptance Criteria:**
-  1. Calculations with `(b-a)/h <= 100000` are allowed.
-  2. Calculations with `(b-a)/h > 100000` display an error message.
+  1. Calculations with `(b - a) / h <= 10000` are allowed.
+  2. Calculations with `(b - a) / h > 10000` throw `"Error: Step 'h' is too small for this interval (max 10000 steps)!"`.
 * **Dependencies:** `FR-06`, `FR-09`
 * **Status:** Implemented
 
@@ -699,14 +701,15 @@ All functional and non-functional requirements in this project are prioritized u
 * **Type:** External Interface (Software / File Interface)
 * **Priority:** High
 * **Source:** Teacher (Methodical Recommendation, Coding of Domain) / Student (Developer)
-* **Rationale:** Required to support file-based parameter loading and mandatory/optional saving of results.
-* **Description:** The program shall use standard C++ `fstream` (`std::ifstream` and `std::ofstream`) to read four whitespace-separated numbers (`n h a b`) from user-specified text files (`.txt`, `.csv`, plain text) and save formatted output tables to `results.txt`.
+* **Rationale:** Required to support file-based parameter loading from `.txt`/`.csv` files and saving of results.
+* **Description:** The program shall use `Calculator::readNextWord()` (`std::ifstream`) to read four numeric tokens (`n`, `h`, `a`, `b`) separated by whitespace/newlines in `.txt` files or semicolons/commas in `.csv` files, and `Calculator::saveToFile()` (`std::ofstream`) to export formatted results to `results.txt`.
 * **Preconditions:** Working directory has read/write file permissions.
-* **Inputs:** Input file stream (`n h a b`) and `previous_results` buffer.
+* **Inputs:** Input file stream (`n`, `h`, `a`, `b`) and `previous_results` buffer.
 * **Expected Result:** Input parameters are parsed accurately, and `results.txt` is written in `x = ... | y = ...` format.
 * **Acceptance Criteria:**
-  1. Reading a file containing `8 0.5 -2 2` loads $n=8, h=0.5, a=-2, b=2$.
-  2. Confirming save writes `results.txt` readable by standard text editors.
+  1. Reading a `.txt` file containing `8 0.5 -2 2` or a `.csv` file containing `8;0.5;-2;2` loads $n=8, h=0.5, a=-2, b=2$.
+  2. Unsupported file extensions (e.g. `.xlsx`, `.exe`) are rejected by `Validator::checkFileFormat()`.
+  3. Confirming save writes `results.txt` readable by standard text editors.
 * **Dependencies:** `FR-05`, `FR-12`
 * **Status:** Implemented
 
@@ -735,29 +738,29 @@ All functional and non-functional requirements in this project are prioritized u
 * **Priority:** High
 * **Source:** Student (Developer)
 * **Rationale:** Nested sums and products grow rapidly for large $n$ and $x$, risking floating-point `INF` or `NaN`.
-* **Description:** The calculation engine shall compute all intermediate sums, products, and final values in `double` precision (`std::pow`) and check `std::isfinite()` at every product step.
+* **Description:** The calculation engine (`Calculator::calculateY()`) shall compute all intermediate sums, products, and final values in `double` precision and check `isinf(product)` at every multiplication step.
 * **Preconditions:** Evaluation loop is running for a point $x \in [a, b]$.
 * **Inputs:** Intermediate `product` and final `y` values.
-* **Expected Result:** Numeric overflow terminates the current point's loop early, prints `"Error: Overflow (Value too large)"` in red, and logs `"y = Overflow"` in `previous_results`.
+* **Expected Result:** Numeric overflow throws an exception caught by `executeCalculationLoop()`, prints `"Error: Arithmetic overflow! Result 'y' is too large. Try smaller 'n'!"` in red, and logs `"OVERFLOW"` in `previous_results`.
 * **Acceptance Criteria:**
-  1. When an overflow condition occurs, `std::isfinite()` detects it and the system reports an error.
+  1. When an overflow condition occurs (e.g. `n = 100, x = 1.0`), `isinf()` detects it and throws an error message without crashing.
 * **Dependencies:** `FR-07`, `FR-10`
 * **Status:** Implemented
 
 ---
 
-### SR-02 — Input Stream State Validation
+### SR-02 — Input Buffer and Token Validation
 * **Type:** System Requirement
 * **Priority:** High
 * **Source:** Student (Developer)
-* **Rationale:** Prevents `std::cin` and `std::ifstream` fail-bit lockups or partial reads (such as `12abc` or fractional `n`).
-* **Description:** Keyboard (`std::cin`) and file (`std::ifstream`) input routines shall check `fail()` flags and lookahead characters (`peek()`) to reject non-numeric tokens, mixed alphanumeric strings, and decimal values for integer $n$.
+* **Rationale:** Prevents `std::cin` fail-bit lockups, buffer overflows, or partial reads (such as `12abc`, `0,5`, or fractional `n`).
+* **Description:** Keyboard input routines (`inputInt()`, `inputDouble()`) shall read lines safely into fixed buffers via `cin.getline()`, reset overflow states via `cin.clear()` / `cin.ignore()`, and validate character-by-character syntax via `Validator::checkInt()` and `Validator::checkDouble()`.
 * **Preconditions:** Program is reading user or file input.
-* **Inputs:** Raw character stream.
-* **Expected Result:** Invalid input is discarded (`cin.clear()`, `cin.ignore()`) and an error message is displayed.
+* **Inputs:** Raw character buffer.
+* **Expected Result:** Invalid tokens are rejected with specific error messages and the user is re-prompted.
 * **Acceptance Criteria:**
-  1. Entering `"abc"` or `"10xyz"` triggers a red validation error without crashing.
-  2. Entering `"7.5"` for integer $n$ is rejected via `peek() == '.'` check.
+  1. Entering `"abc"`, `"-"`, or `"   "` for integer $n$ triggers a red validation error without crashing.
+  2. Entering `"0,5"` with a comma instead of a dot is rejected with `"Error: Use a dot '.' instead of a comma ','!"`.
 * **Dependencies:** `FR-06`, `FR-09`, `QA-02`
 * **Status:** Implemented
 
@@ -800,45 +803,79 @@ All functional and non-functional requirements in this project are prioritized u
 
 ## 5. Requirements Traceability Matrix
 
+### 5.1 Traceability Matrix
+
 | ID | Associated Requirement(s) | Description | Design Artifact | Software Module | Test Case | Status |
 | :--- | :------------------------ | :--- | :--- | :--- | :--- | :--- |
-| **BR-01** | — | Automate calculation of the Variant № 13 piecewise function | Formula Variant № 13 | Calculation Engine (`main.cpp`) | `TC-01`, `TC-02`, `TC-03` | Implemented |
-| **UR-01** | `BR-01` | Menu Navigation | Use Cases, Navigation Structure | `Menu()`, `MainMenu()`, `HelpMenu()`, `ExitMenu()` | `TC-03` | Implemented |
-| **UR-02** | `BR-01` | Calculation Data Input | Input Workflow | `CalculationsMenu()`, `runFileCalculations()`, `runCalculations()` | `TC-05`, `TC-06`, `TC-13` | Implemented |
-| **UR-03** | `BR-01` | Invalid Input Notification | Validation Rules | Validation Functions | `TC-07`, `TC-10`, `TC-12`, `TC-14`, `TC-15`, `TC-17`, `TC-18` | Implemented |
-| **UR-04** | `BR-01` | Result Management | Data Management Workflow | `DataMenu()`, `askToSaveFile()` | `TC-08` | Implemented |
-| **UR-05** | `UR-04` | Data Reset | Data Management Workflow | `clearData()` | Not Directly Tested | Implemented |
-| **FR-01** | `UR-01` | Welcome Screen Display | Entry Screen | `Menu()` | `TC-03` | Implemented |
-| **FR-02** | `UR-01` | Main Menu Navigation | Main Navigation | `MainMenu()` | `TC-03` | Implemented |
-| **FR-03** | `UR-02` | Calculation Mode Selection | Calculations Menu | `CalculationsMenu()` | `TC-03` | Implemented |
-| **FR-04** | `UR-02` | Input File Selection | File Input Workflow | `runFileCalculations()` | `TC-05`, `TC-06` | Implemented |
-| **FR-05** | `UR-02` | File Parameter Loading | File Processing Workflow | `runFileCalculations()` | `TC-05`, `TC-06`, `TC-07` | Implemented |
-| **FR-06** | `UR-03` | File Parameter Validation | Validation Logic | Validation Functions | `TC-09`, `TC-10`, `TC-11`, `TC-12`, `TC-13`, `TC-14`, `TC-15`, `TC-16`, `TC-17`, `TC-18` | Implemented |
-| **FR-07** | `BR-01` | File-Based Calculation | Calculation Workflow | Calculation Loops | `TC-01`, `TC-02`, `TC-03` | Implemented |
-| **FR-08** | `UR-02` | Keyboard Parameter Input | Keyboard Input Workflow | `runCalculations()` | Not Directly Tested | Implemented |
-| **FR-09** | `UR-03` | Keyboard Parameter Validation | Validation Logic | Validation Functions | `TC-13`, `TC-14`, `TC-15`, `TC-16`, `TC-17`, `TC-18` | Implemented |
-| **FR-10** | `BR-01` | Keyboard-Based Calculation | Calculation Workflow | Calculation Loops | `TC-01`, `TC-02`, `TC-03` | Implemented |
-| **FR-11** | `UR-04` | Result Storage | Session Data Management | `previous_results`, `has_data` | `TC-01`, `TC-02`, `TC-03` | Implemented |
-| **FR-12** | `UR-04` | Result Export | Export Workflow | `askToSaveFile()` | `TC-08` | Implemented |
-| **FR-13** | `UR-04` | Result Viewing | Data Management Workflow | `DataMenu()` | Not Directly Tested | Implemented |
-| **FR-14** | `UR-05` | Result Deletion | Data Management Workflow | `clearData()` | Not Directly Tested | Implemented |
-| **FR-15** | `UR-01` | Help Information Display | Help Screen | `HelpMenu()` | `TC-03` | Implemented |
-| **FR-16** | `UR-01` | Exit Confirmation | Exit Workflow | `ExitMenu()` | `TC-03` | Implemented |
-| **BRULE-01** | `FR-06`, `FR-09` | Integer parameter `n` must satisfy `7 <= n <= 140` | Validation Rules | Validation Functions | `TC-13`, `TC-14`, `TC-17` | Implemented |
-| **BRULE-02** | `FR-06`, `FR-09` | Interval bounds must satisfy `a <= b` | Validation Rules | Validation Functions | `TC-16`, `TC-18` | Implemented |
-| **BRULE-03** | `FR-06`, `FR-09` | Step value must satisfy `h > 0` | Validation Rules | Validation Functions | `TC-16` | Implemented |
-| **BRULE-04** | `FR-06`, `FR-09` | Total number of iterations must not exceed `100000` | Validation Rules | Validation Functions | Not Directly Tested | Implemented |
-| **QA-01** | `BR-01` | Performance | Quality Attribute Specification | Calculation and Export Logic | `TC-01`, `TC-02`, `TC-03`, `TC-08` | Implemented |
-| **QA-02** | `SR-01`, `SR-02` | Reliability | Error Handling Design | Validation and Exception Handling | `TC-04`, `TC-07`, `TC-10`, `TC-12`, `TC-14`, `TC-15`, `TC-17`, `TC-18` | Implemented |
-| **QA-03** | `CON-01` | Maintainability | Software Architecture | Application Functions | `TC-01`–`TC-18` | Implemented |
-| **QA-04** | `EI-01` | Usability | Console Interface Design | Menu Routing and User Feedback | `TC-03` | Implemented |
-| **EI-01** | `UR-01` | Console User Interface | Interface Design | `std::cout`, `std::cin` | `TC-03` | Implemented |
-| **EI-02** | `FR-05`, `FR-12` | Local File System Interface | File Processing Workflow | `std::ifstream`, `std::ofstream` | `TC-05`, `TC-06`, `TC-08` | Implemented |
-| **EI-03** | `CON-01` | Hardware Interface | Environment Specification | Windows Console I/O | `TC-03` | Implemented |
-| **SR-01** | `FR-07`, `FR-10` | Double Precision and Overflow Protection | Calculation Logic | Calculation Loops | `TC-04` | Implemented |
-| **SR-02** | `FR-06`, `FR-09` | Input Stream State Validation | Validation Logic | Input Parsing Functions | `TC-10`, `TC-14`, `TC-15` | Implemented |
-| **CON-01** | `BR-01` | Visual Studio C++ Windows Console Stack | Technical Specification | `main.cpp`, `termcolor.hpp`, `windows.h` | Build Check | Implemented |
-| **CON-02** | `CON-01` | Offline Single-User Execution | Deployment Specification | Standalone `.exe` | `TC-08` | Implemented |
+| **BR-01** | — | Automate calculation of the Variant № 13 piecewise function | Formula Variant № 13 | `Calculator::calculateY` (`Calculator.h`) | `TC-01`, `TC-02`, `TC-03` | Implemented |
+| **UR-01** | `BR-01` | Menu Navigation | Use Cases, Navigation Structure | `Menu()`, `MainMenu()`, `HelpMenu()`, `ExitMenu()` (`main.cpp`) | Manual UI Test | Implemented |
+| **UR-02** | `BR-01` | Calculation Data Input | Input Workflow | `CalculationsMenu()`, `runFileCalculations()`, `runCalculations()` | `TC-06`, `TC-07`, `TC-15`, `TC-19` | Implemented |
+| **UR-03** | `BR-01` | Invalid Input Notification | Validation Rules | `Validator` class (`Calculator.h`) | `TC-05`, `TC-08`, `TC-12`, `TC-14`, `TC-16`–`TC-18`, `TC-20`, `TC-21`, `TC-23`–`TC-27` | Implemented |
+| **UR-04** | `BR-01` | Result Management | Data Management Workflow | `DataMenu()`, `askToSaveFile()`, `Calculator::saveToFile` | `TC-09` | Implemented |
+| **UR-05** | `UR-04` | Data Reset | Data Management Workflow | `clearData()` (`main.cpp`) | Manual UI Test | Implemented |
+| **FR-01** | `UR-01` | Welcome Screen Display | Entry Screen | `Menu()` (`main.cpp`) | Manual UI Test | Implemented |
+| **FR-02** | `UR-01` | Main Menu Navigation | Main Navigation | `MainMenu()` (`main.cpp`) | Manual UI Test | Implemented |
+| **FR-03** | `UR-02` | Calculation Mode Selection | Calculations Menu | `CalculationsMenu()` (`main.cpp`) | Manual UI Test | Implemented |
+| **FR-04** | `UR-02` | Input File Selection | File Input Workflow | `runFileCalculations()`, `Validator::checkFileFormat` | `TC-10`–`TC-14` | Implemented |
+| **FR-05** | `UR-02` | File Parameter Loading | File Processing Workflow | `Calculator::readNextWord` (`Calculator.h`) | `TC-05`, `TC-06`, `TC-07`, `TC-08` | Implemented |
+| **FR-06** | `UR-03` | File Parameter Validation | Validation Logic | `Validator::checkInt`, `checkDouble`, `checkLimits` | `TC-15`–`TC-27` | Implemented |
+| **FR-07** | `BR-01` | File-Based Calculation | Calculation Workflow | `Calculator::calculateY`, `executeCalculationLoop()` | `TC-01`, `TC-02`, `TC-03` | Implemented |
+| **FR-08** | `UR-02` | Keyboard Parameter Input | Keyboard Input Workflow | `runCalculations()`, `inputInt()`, `inputDouble()` | Manual UI Test | Implemented |
+| **FR-09** | `UR-03` | Keyboard Parameter Validation | Validation Logic | `Validator::checkInt`, `checkDouble`, `checkLimits` | `TC-15`–`TC-27` | Implemented |
+| **FR-10** | `BR-01` | Keyboard-Based Calculation | Calculation Workflow | `Calculator::calculateY`, `executeCalculationLoop()` | `TC-01`, `TC-02`, `TC-03` | Implemented |
+| **FR-11** | `UR-04` | Result Storage | Session Data Management | `previous_results`, `has_data` (`main.cpp`) | `TC-01`, `TC-02`, `TC-03` | Implemented |
+| **FR-12** | `UR-04` | Result Export | Export Workflow | `askToSaveFile()`, `Calculator::saveToFile` | `TC-09` | Implemented |
+| **FR-13** | `UR-04` | Result Viewing | Data Management Workflow | `DataMenu()`, `showPreviousResults()` | Manual UI Test | Implemented |
+| **FR-14** | `UR-05` | Result Deletion | Data Management Workflow | `clearData()` (`main.cpp`) | Manual UI Test | Implemented |
+| **FR-15** | `UR-01` | Help Information Display | Help Screen | `HelpMenu()`, `printFormulae()` | Manual UI Test | Implemented |
+| **FR-16** | `UR-01` | Exit Confirmation | Exit Workflow | `ExitMenu()` (`main.cpp`) | Manual UI Test | Implemented |
+| **BRULE-01** | `FR-06`, `FR-09` | Integer parameter `n` must satisfy `7 <= n <= 140` | Validation Rules | `Validator::checkInt`, `Validator::checkLimits` | `TC-15`, `TC-16`, `TC-22`, `TC-23` | Implemented |
+| **BRULE-02** | `FR-06`, `FR-09` | Interval bounds must satisfy `a <= b` and `[-1000000, 1000000]` | Validation Rules | `Validator::checkLimits` (`Calculator.h`) | `TC-22`, `TC-24`, `TC-26` | Implemented |
+| **BRULE-03** | `FR-06`, `FR-09` | Step value must satisfy `h >= 0.0001` | Validation Rules | `Validator::checkLimits` (`Calculator.h`) | `TC-22`, `TC-27` | Implemented |
+| **BRULE-04** | `FR-06`, `FR-09` | Total number of iterations must not exceed `10000` | Validation Rules | `Validator::checkLimits` (`Calculator.h`) | `TC-22`, `TC-25` | Implemented |
+| **QA-01** | `BR-01` | Performance | Quality Attribute Specification | `Calculator` class (`Calculator.h`) | `TC-01`–`TC-03`, `TC-09` | Implemented |
+| **QA-02** | `SR-01`, `SR-02` | Reliability | Error Handling Design | `Validator` & `Calculator` exception handling | `TC-04`, `TC-05`, `TC-14`, `TC-16`–`TC-18`, `TC-20`, `TC-21`, `TC-23`–`TC-27` | Implemented |
+| **QA-03** | `CON-01` | Maintainability | Software Architecture | Modular separation (`Calculator.h`, `main.cpp`) | `TC-01`–`TC-27` | Implemented |
+| **QA-04** | `EI-01` | Usability | Console Interface Design | Menu routing & ANSI colors (`main.cpp`) | Manual UI Test | Implemented |
+| **EI-01** | `UR-01` | Console User Interface | Interface Design | `std::cout`, `std::cin`, `termcolor.hpp` | Manual UI Test | Implemented |
+| **EI-02** | `FR-05`, `FR-12` | Local File System Interface | File Processing Workflow | `Calculator::readNextWord`, `Calculator::saveToFile` | `TC-06`, `TC-07`, `TC-09` | Implemented |
+| **EI-03** | `CON-01` | Hardware Interface | Environment Specification | Windows Console I/O | Manual UI Test | Implemented |
+| **SR-01** | `FR-07`, `FR-10` | Double Precision and Overflow Protection | Calculation Logic | `Calculator::calculateY` (`isinf` check) | `TC-04` | Implemented |
+| **SR-02** | `FR-06`, `FR-09` | Input Stream State Validation | Validation Logic | `Validator::checkInt`, `checkDouble`, `inputInt` | `TC-16`–`TC-18`, `TC-20`, `TC-21` | Implemented |
+| **CON-01** | `BR-01` | Visual Studio C++ Windows Console Stack | Technical Specification | `main.cpp`, `Calculator.h`, `termcolor.hpp` | Build & `TC-01`–`TC-27` | Implemented |
+| **CON-02** | `CON-01` | Offline Single-User Execution | Deployment Specification | Standalone `.exe` | `TC-09` | Implemented |
 
+---
 
+### 5.2 Unit Test Cases Mapping (`UnitTests.cpp`)
+
+| Test ID | Unit Test Method | Target Class & Method |
+| :--- | :--- | :--- |
+| **TC-01** | `calculateY_n7andxMinus3_12returned` | `Calculator::calculateY` |
+| **TC-02** | `calculateY_n7andx0_9e21returned` | `Calculator::calculateY` |
+| **TC-03** | `calculateY_n7andx2_6e21returned` | `Calculator::calculateY` |
+| **TC-04** | `calculateY_n100andx1_exceptionThrown` | `Calculator::calculateY` |
+| **TC-05** | `readNextWord_tooLongToken_exceptionThrown` | `Calculator::readNextWord` |
+| **TC-06** | `readNextWord_txtStream_wordsRead` | `Calculator::readNextWord` |
+| **TC-07** | `readNextWord_csvStream_wordsRead` | `Calculator::readNextWord` |
+| **TC-08** | `readNextWord_emptyStream_falseReturned` | `Calculator::readNextWord` |
+| **TC-09** | `saveToFile_validData_trueReturned` | `Calculator::saveToFile` |
+| **TC-10** | `checkExtension_uppercaseCsv_trueReturned` | `Validator::checkExtension` |
+| **TC-11** | `checkFileFormat_validCsv_exceptionNotThrown` | `Validator::checkFileFormat` |
+| **TC-12** | `checkExtension_wrongExe_falseReturned` | `Validator::checkExtension` |
+| **TC-13** | `checkFileFormat_validTxt_exceptionNotThrown` | `Validator::checkFileFormat` |
+| **TC-14** | `checkFileFormat_invalidXlsx_exceptionThrown` | `Validator::checkFileFormat` |
+| **TC-15** | `checkInt_valid10_exceptionNotThrown` | `Validator::checkInt` |
+| **TC-16** | `checkInt_lettersAbc_exceptionThrown` | `Validator::checkInt` |
+| **TC-17** | `checkInt_signOnly_exceptionThrown` | `Validator::checkInt` |
+| **TC-18** | `checkInt_emptyString_exceptionThrown` | `Validator::checkInt` |
+| **TC-19** | `checkDouble_valid0dot5_exceptionNotThrown` | `Validator::checkDouble` |
+| **TC-20** | `checkDouble_comma0comma5_exceptionThrown` | `Validator::checkDouble` |
+| **TC-21** | `checkDouble_symbolsOnly_exceptionThrown` | `Validator::checkDouble` |
+| **TC-22** | `checkLimits_validParams_exceptionNotThrown` | `Validator::checkLimits` |
+| **TC-23** | `checkLimits_n5_exceptionThrown` | `Validator::checkLimits` |
+| **TC-24** | `checkLimits_aGreaterThanB_exceptionThrown` | `Validator::checkLimits` |
+| **TC-25** | `checkLimits_tooManySteps_exceptionThrown` | `Validator::checkLimits` |
+| **TC-26** | `checkLimits_outOfBoundsA_exceptionThrown` | `Validator::checkLimits` |
+| **TC-27** | `checkLimits_stepTooSmall_exceptionThrown` | `Validator::checkLimits` |
 
