@@ -1,11 +1,10 @@
 
 #define TERMCOLOR_USE_ANSI_ESCAPE_SEQUENCES
 #include <iostream>
-#include <cmath>
+#include <sstream>
 #include <windows.h>
 #include "termcolor.hpp"
 #include <string>
-#include <fstream>
 #include <cstdlib>
 #include <cstring>
 #include "Calculator.h"
@@ -101,7 +100,7 @@ int Menu()
         cout << "===================================================" << endl;
         cout << "                                                   " << endl;
         cout << "                                                   " << endl;
-        cout << "        Welcome to the formula calculating         " << endl;
+        cout << "        Welcome to the formula calculation         " << endl;
         cout << "                     program.                      " << endl;
         cout << "                                                   " << endl;
         cout << "        Press 1 to go to the Main menu             " << endl;
@@ -220,15 +219,10 @@ char askToSaveFile(const string& previous_results)
         if (choice == '1')
         {
             system("cls");
-            string outFileName = "results.txt";
-            ofstream outFile(outFileName);
-            if (outFile.is_open())
+            if (Calculator::saveToFile("results.txt", previous_results))
             {
-                outFile << previous_results;
-                outFile.close();
-
                 cout << "==========================================" << endl << endl;
-                cout << cyan << "File \"" << outFileName << "\" saved successfully!" << reset << endl << endl;
+                cout << cyan << "File \"results.txt\" saved successfully!" << reset << endl << endl;
                 cout << "------------------------------------------" << endl;
                 cout << endl;
                 cout << "Press any key to return to the previous menu..." << endl;
@@ -256,6 +250,51 @@ char askToSaveFile(const string& previous_results)
         }
         cout << red << "Invalid input. Please try again." << reset << endl;
     }
+}
+void printFormulae()
+{
+    cout << "   Depending on 'x' value, the program uses two variants:   " << endl;
+    cout << endl;
+    cout << "   1) If x < 0:" << endl;
+    cout << "      Math form: y = 13 - P_{i=4}^{n-3} (i + x)             " << endl;
+    cout << endl;
+    cout << "   2) If x >= 0:" << endl;
+    cout << "      y = P_{j=1}^{n} [ S_{i=1}^{n+3} (i^2 * (j + (2 - x) / (i + 4))) ]" << endl;
+}
+
+char executeCalculationLoop(int n, double a, double b, double h, string& previous_results, bool& has_data, bool isFileMode)
+{
+    previous_results = "";
+    has_data = true;
+
+    if (a < b && h >(b - a))
+    {
+        cout << endl << yellow << "Note: Step 'h' (" << h << ") is larger than interval (b - a = " << (b - a)
+            << "). Calculating only 1 step at x = " << a << "." << reset << endl << endl;
+    }
+
+    try
+    {
+        for (double x = a; x <= b + h / 1000.0; x += h)
+        {
+            double y = Calculator::calculateY(n, x);
+            if (isFileMode)
+                cout << "x = " << x << "  |  y = " << y << endl;
+            else
+                cout << endl << "x= " << x << "\ny= " << y << endl;
+
+            ostringstream oss;
+            oss << "x = " << x << "  |  y = " << y << "\n";
+            previous_results += oss.str();
+        }
+    }
+    catch (const char* errorMsg)
+    {
+        cout << endl << red << errorMsg << reset << endl;
+        previous_results += "OVERFLOW\n";
+    }
+
+    return askToSaveFile(previous_results);
 }
 
 char runFileCalculations(string& previous_results, bool& has_data)
@@ -344,9 +383,6 @@ char runFileCalculations(string& previous_results, bool& has_data)
         }
     }
 
-    previous_results = "";
-    has_data = true;
-
     system("cls");
     cout << "====================================================" << endl << endl;
     cout << cyan << "File \"" << filename << "\" added successfully!" << reset << endl << endl;
@@ -355,28 +391,7 @@ char runFileCalculations(string& previous_results, bool& has_data)
     cout << endl << endl << endl;
     cout << "Results for data from " << filename << ":" << endl << endl;
 
-    if (a < b && h >(b - a))
-    {
-        cout << yellow << "Note: Step 'h' (" << h << ") is larger than interval (b - a = " << (b - a)
-            << "). Calculating only 1 step at x = " << a << "." << reset << endl << endl;
-    }
-
-    try
-    {
-        for (double x = a; x <= b + h / 1000.0; x += h)
-        {
-            double y = Calculator::calculateY(n, x);
-            cout << "x = " << x << "  |  y = " << y << endl;
-            previous_results += "x = " + to_string(x) + "  |  y = " + to_string(y) + "\n";
-        }
-    }
-    catch (const char* errorMsg)
-    {
-        cout << endl << red << errorMsg << reset << endl;
-        previous_results += "OVERFLOW\n";
-    }
-
-    return askToSaveFile(previous_results);
+    return executeCalculationLoop(n, a, b, h, previous_results, has_data, true);
 }
 
 int DataMenu()
@@ -512,14 +527,8 @@ int HelpMenu()
         cout << "   - Save: Store your results into an output file           " << endl;
         cout << "   - Delete: Clear previous calculation data                " << endl;
         cout << endl;
-        cout << "MATHEMATICAL FORMULAE:                                      " << endl;
-        cout << "   Depending on 'x' value, the program uses two variants:   " << endl;
-        cout << endl;
-        cout << "   1) If x < 0:" << endl;
-        cout << "      Math form: y = 13 - P_{i=4}^{n-3} (i + x)             " << endl;
-        cout << endl;
-        cout << "   2) If x >= 0:" << endl;
-        cout << "      y = P_{j=1}^{n} [ S_{i=1}^{n+3} (i^2 * (j + (2 - x) / (i + 4))) ]" << endl;
+        cout << "   MATHEMATICAL FORMULAE:                                      " << endl;
+        printFormulae();
         cout << "=======================================================================" << endl;
         cout << endl;
         cout << "         press 3 to return to the Main menu                  " << endl;
@@ -587,13 +596,7 @@ char runCalculations(string& previous_results, bool& has_data)
     cout << cyan << "                                  MATHEMATICAL FORMULAE                       " << reset << endl;
     cout << endl;
     cout << endl;
-    cout << "   Depending on 'x' value, the program uses two variants:   " << endl;
-    cout << endl;
-    cout << "   1) If x < 0:" << endl;
-    cout << "      Math form: y = 13 - P_{i=4}^{n-3} (i + x)             " << endl;
-    cout << endl;
-    cout << "   2) If x >= 0:" << endl;
-    cout << "      y = P_{j=1}^{n} [ S_{i=1}^{n+3} (i^2 * (j + (2 - x) / (i + 4))) ]" << endl;
+    printFormulae();
     cout << endl;
     cout << "-----------------------------------------------------------------------" << endl;
     cout << endl;
@@ -605,7 +608,7 @@ char runCalculations(string& previous_results, bool& has_data)
     cout << endl;
     cout << endl << "-----------------------------------------------------------------------" << endl;
     cout << endl;
-    cout << "                   Press any key to start calculations    " << endl;
+    cout << "                   Press Enter to start calculations      " << endl;
     cout << endl;
     cout << endl << "-----------------------------------------------------------------------" << endl;
     cout << endl;
@@ -656,32 +659,8 @@ char runCalculations(string& previous_results, bool& has_data)
         }
     }
 
-    previous_results = "";
-    has_data = true;
-
     cout << "=======================================================================" << endl;
-    if (a < b && h >(b - a))
-    {
-        cout << endl << yellow << "Note: Step 'h' (" << h << ") is larger than interval (b - a = " << (b - a)
-            << "). Calculating only 1 step at x = " << a << "." << reset << endl;
-    }
-
-    try
-    {
-        for (double x = a; x <= b + h / 1000.0; x += h)
-        {
-            double y = Calculator::calculateY(n, x);
-            cout << endl << "x= " << x << "\ny= " << y << endl;
-            previous_results += "x = " + to_string(x) + "  |  y = " + to_string(y) + "\n";
-        }
-    }
-    catch (const char* errorMsg)
-    {
-        cout << endl << red << errorMsg << reset << endl;
-        previous_results += "OVERFLOW\n";
-    }
-
-    return askToSaveFile(previous_results);
+    return executeCalculationLoop(n, a, b, h, previous_results, has_data, false);
 }
 
 int main()

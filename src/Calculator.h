@@ -6,20 +6,23 @@
 #include <cctype>
 #include <string>
 
-using namespace std;
-
 class Validator
 {
-public:
-    static bool checkExtension(const char* filename, const char* ext)
-    {
+    private:
+        static void skipSpaces(const char* str, int& i)
+        {
+            while (str[i] == ' ' || str[i] == '\t') i++;
+        }
+    public:
+       static bool checkExtension(const char* filename, const char* ext)
+       {
         int lenFile = (int)strlen(filename);
         int lenExt = (int)strlen(ext);
         if (lenFile < lenExt) return false;
 
         for (int i = 0; i < lenExt; i++)
         {
-            if (tolower(filename[lenFile - lenExt + i]) != tolower(ext[i]))
+            if (tolower((unsigned char)filename[lenFile - lenExt + i]) != tolower((unsigned char)ext[i]))
             {
                 return false;
             }
@@ -38,7 +41,7 @@ public:
     static void checkInt(const char* str)
     {
         int i = 0;
-        while (str[i] == ' ' || str[i] == '\t') i++;
+        skipSpaces(str, i);
 
         if (str[i] == '\0')
         {
@@ -52,7 +55,8 @@ public:
 
         for (; str[i] != '\0'; i++)
         {
-            if (str[i] == ' ' || str[i] == '\t') break;
+            if (str[i] == ' ' || str[i] == '\t') 
+                break;
 
             if (str[i] == '.' || str[i] == ',')
             {
@@ -66,7 +70,7 @@ public:
             digitCount++;
         }
 
-        while (str[i] == ' ' || str[i] == '\t') i++;
+        skipSpaces(str, i);
         if (str[i] != '\0')
         {
             throw "Error: Enter only one integer without extra symbols!";
@@ -84,7 +88,7 @@ public:
     static void checkDouble(const char* str)
     {
         int i = 0;
-        while (str[i] == ' ' || str[i] == '\t') i++;
+        skipSpaces(str, i);
 
         if (str[i] == '\0')
         {
@@ -124,7 +128,7 @@ public:
             len++;
         }
 
-        while (str[i] == ' ' || str[i] == '\t') i++;
+        skipSpaces(str, i);
         if (str[i] != '\0')
         {
             throw "Error: Enter only one number without extra symbols!";
@@ -171,7 +175,7 @@ public:
 class Calculator
 {
 public:
-    static bool readNextWord(istream& file, char* outWord, bool isCsv)
+    static bool readNextWord(std::istream& file, char* outWord, bool isCsv)
     {
         char ch;
         int i = 0;
@@ -197,6 +201,10 @@ public:
             if (i < 99)
             {
                 outWord[i++] = ch;
+            }
+            else
+            {
+                throw "Error in file: Value is too long!";
             }
         }
         outWord[i] = '\0';
@@ -225,7 +233,7 @@ public:
                 double sum = 0.0;
                 for (int i = 1; i <= n + 3; i++)
                 {
-                    sum += pow(i, 2) * (j + (2.0 - x) / (i + 4.0));
+                    sum += (double)i * i * (j + (2.0 - x) / (i + 4.0));
                 }
                 product *= sum;
                 if (isinf(product))
@@ -237,9 +245,9 @@ public:
         }
     }
 
-    static bool saveToFile(const char* filename, const string& results)
+    static bool saveToFile(const char* filename, const std::string& results)
     {
-        ofstream outFile(filename);
+        std::ofstream outFile(filename);
         if (!outFile.is_open())
         {
             return false;
