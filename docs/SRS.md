@@ -733,7 +733,7 @@ All functional and non-functional requirements in this project are prioritized u
 
 ## 4.4 System Requirements (SR)
 
-### SR-01 — Double Precision and Overflow Protection
+### SR-01 — Overflow Protection
 * **Type:** System Requirement
 * **Priority:** High
 * **Source:** Student (Developer)
@@ -749,7 +749,7 @@ All functional and non-functional requirements in this project are prioritized u
 
 ---
 
-### SR-02 — Input Buffer and Token Validation
+### SR-02 — Console Input Buffer Protection
 * **Type:** System Requirement
 * **Priority:** High
 * **Source:** Student (Developer)
