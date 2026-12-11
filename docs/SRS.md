@@ -15,7 +15,7 @@ A standalone C++ Windows console application that computes values of a piecewise
 | Symbol | Description |
 | :--- | :--- |
 | n | Integer upper bound parameter of the product and summation loops (7 <= n <= 140) |
-| h | Positive step added to x at each iteration (h > 0) |
+| h | Positive step added to x at each iteration (h >= 0.0001) |
 | a | Lower bound of the calculation interval for variable x (a <= b) |
 | b | Upper bound of the calculation interval for variable x |
 | x | Independent input variable evaluated across the interval [a, b] (argument of the function) |
@@ -110,8 +110,8 @@ The intended users of the application are university students and software engin
 ---
 
 ### 2.5 Constraints, Assumptions, and Dependencies
-* **Constraints:** The software must run offline as a Windows console application; parameter `n` must be an integer within `7 <= n <= 140`; interval bounds must satisfy `a <= b`; step size must satisfy `h > 0`; and grid size must not exceed `100000` iterations.
-* **Assumptions:** Input files provided by the user are plain-text encoded and contain four numeric values in the exact sequence `n h a b` without text headers. It is assumed that the host terminal supports ANSI color escape codes.
+* **Constraints:** The software must run offline as a Windows console application; parameter `n` must be an integer within `7 <= n <= 140`; interval bounds must satisfy `a <= b`; step size must satisfy `h >= 0.0001`; and grid size must not exceed `10000` iterations.
+* **Assumptions:** Input files provided by the user are plain-text (.txt) or .csv encoded and contain four numeric values in the exact sequence n h a b without text headers. It is assumed that the host terminal supports ANSI color escape codes.
 * **Dependencies:** Compilation depends on the presence of the `termcolor.hpp` header file in the project directory and standard Windows C++ runtime libraries.
 
 ---
@@ -143,7 +143,7 @@ All functional and non-functional requirements in this project are prioritized u
 - **Expected Result:** Accurate (x, y) pairs are computed across [a, b], rendered on screen, and saved to `results.txt` upon confirmation.
 - **Acceptance Criteria:**
   1. Calculated values match analytical solutions within `double` floating-point precision.
-  2. Valid calculation grids (≤ 100000 steps) complete successfully.
+  2. Valid calculation grids (≤ 10000 steps) complete successfully.
 - **Dependencies:** None
 - **Status:** Implemented
 
