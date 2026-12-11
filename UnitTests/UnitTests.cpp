@@ -14,7 +14,7 @@ namespace UnitTests
     {
     public:
 
-        TEST_METHOD(calculateY_n7andxMinus3_12returned) //x < 0 (returns 12)
+        TEST_METHOD(calculateY_n7andxMinus3_12returned) //x < 0 (returns 12) 
         {
             int n = 7;
             double x = -3.0;
@@ -47,7 +47,7 @@ namespace UnitTests
             Assert::AreEqual(expected, actual, 1e+16);
         }
 
-		TEST_METHOD(calculateY_n100andx1_exceptionThrown) // tests overflow for  large n (OVERFLOW )
+		TEST_METHOD(calculateY_n100andx1_exceptionThrown) // tests overflow for  large n (OVERFLOW ) 
         {
             int hugeN = 100;
             double x = 1.0;
@@ -65,7 +65,8 @@ namespace UnitTests
 
         TEST_METHOD(readNextWord_tooLongToken_exceptionThrown) // tests reading a token that is too long
         {
-            std::string longStr(120, '5');             std::stringstream fakeFile(longStr);
+            std::string longStr(120, '5');             
+            std::stringstream fakeFile(longStr);
             char oneWord[100];
 
             try
@@ -91,7 +92,7 @@ namespace UnitTests
             Assert::AreEqual("0.5", oneWord);
         }
 
-		TEST_METHOD(readNextWord_csvStream_wordsRead) // test reading file with CSV format with commas and semicolons
+		TEST_METHOD(readNextWord_csvStream_wordsRead) // test reading file with CSV format with commas and semicolons £
         {
             std::stringstream fakeCsvFile("7; 0.5, -3; 5");
             char oneWord[100];
@@ -142,7 +143,7 @@ namespace UnitTests
             Assert::IsTrue(Validator::checkExtension("DATA.CSV", ".csv"));
         }
 
-        TEST_METHOD(checkFileFormat_validCsv_exceptionNotThrown) //format .csv is valid
+        TEST_METHOD(checkFileFormat_validCsv_exceptionNotThrown) //format .csv is valid 
         {
             try
             {
@@ -288,7 +289,7 @@ namespace UnitTests
             }
         }
 
-        TEST_METHOD(checkLimits_n5_exceptionThrown) // tests invalid parameter n<7
+        TEST_METHOD(checkLimits_n5_exceptionThrown) // tests invalid parameter n<7 
         {
             try
             {
