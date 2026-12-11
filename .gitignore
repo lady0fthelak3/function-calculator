@@ -1,5 +1,7 @@
-# Generated results
-result.txt
+# Generated results & temporary test files
+results.txt
+unit_test_output.txt
+temp_test.csv
 
 # Compiled programs & debug files (MinGW / MSVC)
 build/
@@ -9,13 +11,15 @@ build/
 *.pdb
 *.ilk
 
-# Visual Studio build folders
+# Visual Studio build & test folders
 x64/
 x86/
 [Dd]ebug/
 [Rr]elease/
+TestResults/
 
 # Editors & IDEs
 .vscode/
 .vs/
 *.user
+
